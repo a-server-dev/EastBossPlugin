@@ -1,5 +1,6 @@
 package com.eastcompany.eastsub.eastBossPlugin.command
 
+import com.eastcompany.eastsub.eastBossPlugin.wiki.WikiPublisher
 import com.eastcompany.eastsub.eastBossPlugin.EastBossPlugin
 import com.eastcompany.eastsub.eastBossPlugin.Names
 import com.eastcompany.eastsub.eastBossPlugin.boss.BossManager
@@ -74,6 +75,8 @@ class EastBossCommand(private val plugin: EastBossPlugin) {
 
     private fun reload(ctx: CommandContext<CommandSourceStack>): Int {
         val ok = plugin.configManager.reloadAll()
+        // 設定の値（HP・ボス戦の数字）や手で直した記録を Wiki に出し直す
+        plugin.wiki.request(*WikiPublisher.Page.entries.toTypedArray())
         messages.send(ctx.source.sender, if (ok) Names.Message.RELOAD else Names.Message.RELOAD_FAILED)
         return Command.SINGLE_SUCCESS
     }
@@ -372,6 +375,7 @@ class EastBossCommand(private val plugin: EastBossPlugin) {
                 messages.send(sender, Names.Message.CONFIG_SET,
                     "file" to file.name, "key" to key, "value" to ConfigEditor.format(result.value))
                 plugin.debug("${sender.name} が ${file.name} の $key を ${ConfigEditor.format(result.value)} に変更")
+                plugin.wiki.request(WikiPublisher.Page.BOSS_LIST)
                 Command.SINGLE_SUCCESS
             }
             ConfigEditor.Result.UnknownKey -> {

@@ -13,6 +13,10 @@ dependencies:
       required: true
       # BetterModel のクラスを参照するために必要
       join-classpath: true
+    # Wiki（PlugWiki）にページを送る。無くても動く（読み込み順をそろえるためだけの宣言）
+    PlugWiki:
+      load: BEFORE
+      required: false
 
 permissions:
   eastboss.admin:

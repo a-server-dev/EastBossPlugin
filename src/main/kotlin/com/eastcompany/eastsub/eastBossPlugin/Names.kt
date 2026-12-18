@@ -61,6 +61,13 @@ object Names {
         const val PROGRESS_BYPASS = "eastboss.progress.bypass"
     }
 
+    /** PlugWiki のページ名（wiki.root からの相対名）。説明のページは resources/wiki/ の .md のファイル名 */
+    object WikiPage {
+        const val BOSS_LIST = "ボス一覧"
+        const val RECORDS = "クリアタイム記録"
+        const val PROGRESS = "討伐状況"
+    }
+
     /** データフォルダ内のファイル名 */
     object File {
         const val CONFIG = "config.yml"
@@ -116,6 +123,10 @@ object Names {
         const val PROGRESSION_ORDER = "progression.order"
         const val PROGRESSION_HIDDEN_NAME = "progression.hidden-name"
         const val PROGRESSION_HIDDEN_ICON = "progression.hidden-icon"
+        /** PlugWiki に送るページを置く階層（変えたら再起動で反映） */
+        const val WIKI_ROOT = "wiki.root"
+        /** false にすると PlugWiki に何も送らない */
+        const val WIKI_ENABLED = "wiki.enabled"
 
         /** messages セクションのキーを組み立てる */
         fun message(key: String) = "messages.$key"

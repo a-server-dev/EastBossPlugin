@@ -25,6 +25,14 @@ bettermodel:
   # 実行するコマンド（先頭の / は不要）
   reload-command: "bettermodel reload"
 
+# Wiki（PlugWiki）。同じサーバーに PlugWiki があるときだけ、遊び方・ボス一覧・クリアタイム記録・討伐状況のページを送る
+# （Wiki の場所やキーは PlugWiki 側の設定。ここには書かない）
+wiki:
+  # false にすると何も送らない
+  enabled: true
+  # ページを置く階層（ここ/ボス一覧 などになる）。変えたら再起動で反映
+  root: "EastBossPlugin"
+
 # 座標設定（/eb location set）の自動補正
 # 位置は常に足元のブロックの中心にそろえる
 location:

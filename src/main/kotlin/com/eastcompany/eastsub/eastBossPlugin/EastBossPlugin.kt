@@ -20,6 +20,7 @@ import com.eastcompany.eastsub.eastBossPlugin.progress.ProgressManager
 import com.eastcompany.eastsub.eastBossPlugin.record.RecordManager
 import com.eastcompany.eastsub.eastBossPlugin.status.StatusListener
 import com.eastcompany.eastsub.eastBossPlugin.status.StatusManager
+import com.eastcompany.eastsub.eastBossPlugin.wiki.WikiPublisher
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
 import org.bukkit.plugin.java.JavaPlugin
 import org.bukkit.scheduler.BukkitTask
@@ -60,6 +61,10 @@ class EastBossPlugin : JavaPlugin() {
     lateinit var progressManager: ProgressManager
         private set
 
+    /** PlugWiki へのページの送信（PlugWiki が無いサーバーでは何もしない） */
+    lateinit var wiki: WikiPublisher
+        private set
+
     private var tickTask: BukkitTask? = null
 
     override fun onEnable() {
@@ -85,6 +90,12 @@ class EastBossPlugin : JavaPlugin() {
         recordManager = RecordManager(configManager)
         progressManager = ProgressManager(configManager, bossRegistry)
         battleManager = BattleManager(this)
+
+        // Wiki: 記録・討伐が変わったらページを作り直す
+        wiki = WikiPublisher(this)
+        recordManager.onChanged = { wiki.request(WikiPublisher.Page.RECORDS) }
+        progressManager.onChanged = { wiki.request(WikiPublisher.Page.PROGRESS) }
+        wiki.start()
 
         server.pluginManager.registerEvents(
             TraderListener(traderNpc, messages, ::debug) { player -> BossSelectMenu(this, player).open() }, this
@@ -122,6 +133,7 @@ class EastBossPlugin : JavaPlugin() {
         // 起動途中で停止した場合は未初期化のことがあるので確認してから片付ける
         // 全ボスのエンティティとモデルを必ず片付ける
         if (::battleManager.isInitialized) battleManager.cancel()
+        if (::wiki.isInitialized) wiki.close()
         if (::bossManager.isInitialized) bossManager.removeAll()
         if (::status.isInitialized) status.clear()
         if (::betterModel.isInitialized) betterModel.disable()

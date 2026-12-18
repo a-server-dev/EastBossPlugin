@@ -52,6 +52,9 @@ class RecordManager(private val configManager: ConfigManager) {
 
     private val file: ConfigFile get() = configManager.file(Names.File.RECORDS)
 
+    /** 記録が変わって保存したときに呼ぶ（Wiki のクリアタイム記録のページを作り直す） */
+    var onChanged: () -> Unit = {}
+
     private val rankingSize: Int
         get() = configManager.main.int(Names.Config.RECORD_RANKING_SIZE, 10).coerceAtLeast(1)
 
@@ -99,6 +102,7 @@ class RecordManager(private val configManager: ConfigManager) {
         }
 
         file.save()
+        onChanged()
         return Submission(if (index >= 0) index + 1 else null, newBests)
     }
 
@@ -106,12 +110,14 @@ class RecordManager(private val configManager: ConfigManager) {
     fun reset(bossId: String) {
         file.set(bossId, null)
         file.save()
+        onChanged()
     }
 
     /** すべてのボスの記録を消す */
     fun resetAll() {
         for (key in file.keys()) file.set(key, null)
         file.save()
+        onChanged()
     }
 
     /**
@@ -133,7 +139,10 @@ class RecordManager(private val configManager: ConfigManager) {
                 changed = true
             }
         }
-        if (changed) file.save()
+        if (changed) {
+            file.save()
+            onChanged()
+        }
         return changed
     }
 

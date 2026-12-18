@@ -32,6 +32,9 @@ class ProgressManager(private val configManager: ConfigManager, private val regi
     private val file: ConfigFile get() = configManager.file(Names.File.PROGRESS)
     private val config get() = configManager.main
 
+    /** 倒したボスが変わって保存したときに呼ぶ（Wiki の討伐状況のページを作り直す） */
+    var onChanged: () -> Unit = {}
+
     /** 進行（順番に倒す）が有効か */
     val enabled: Boolean get() = config.boolean(Names.Config.PROGRESSION_ENABLED, true)
 
@@ -41,6 +44,9 @@ class ProgressManager(private val configManager: ConfigManager, private val regi
 
     /** 倒したボスの ID */
     fun cleared(player: UUID): Set<String> = file.stringList(player.toString()).map { it.lowercase() }.toSet()
+
+    /** 1体でも倒したことがあるプレイヤー */
+    fun players(): List<UUID> = file.keys().mapNotNull { runCatching { UUID.fromString(it) }.getOrNull() }
 
     fun hasCleared(player: UUID, bossId: String): Boolean = bossId.lowercase() in cleared(player)
 
@@ -81,7 +87,10 @@ class ProgressManager(private val configManager: ConfigManager, private val regi
         val id = bossId.lowercase()
         val first = players.filter { id !in cleared(it) }
         for (uuid in first) file.set(uuid.toString(), (cleared(uuid) + id).toList())
-        if (first.isNotEmpty()) file.save()
+        if (first.isNotEmpty()) {
+            file.save()
+            onChanged()
+        }
         return first
     }
 
@@ -113,6 +122,7 @@ class ProgressManager(private val configManager: ConfigManager, private val regi
         val ids = bossId?.let { listOf(it.lowercase()) } ?: order()
         file.set(player.toString(), (cleared(player) + ids).toList())
         file.save()
+        onChanged()
     }
 
     /** 倒した記録を消す。bossId が null なら全部 */
@@ -120,5 +130,6 @@ class ProgressManager(private val configManager: ConfigManager, private val regi
         val rest = if (bossId == null) emptyList() else (cleared(player) - bossId.lowercase()).toList()
         file.set(player.toString(), rest.ifEmpty { null })
         file.save()
+        onChanged()
     }
 }

@@ -1,0 +1,7 @@
+emoji 使う
+pack-emoji 使わない（リソースパックの独自アイテムを使っていない）
+changelog 使う
+multi-server 使わない（1 つのサーバーだけに入れる）
+commands 使う
+inventory 使う
+parts 使う

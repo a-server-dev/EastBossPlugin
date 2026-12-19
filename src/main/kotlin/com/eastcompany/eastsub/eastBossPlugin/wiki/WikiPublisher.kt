@@ -20,6 +20,7 @@ import java.util.UUID
  * - リアルタイムのページはここで作る。データが変わったら [request] で頼み、次の tick にまとめて 1 回だけ作り直して送る
  *   （記録をまとめて消すなどで何度も変わっても、送るのは 1 回）
  *   - ボス一覧（解放の順・HP・制限時間と、ボス戦の数字）: 起動時・/eb reload・/eb config
+ *   - 部品「ボス選択メニュー」（旅商人のメニューのインベントリの絵。トップページに #part で入る）: ボス一覧と同じとき
  *   - クリアタイム記録: 起動時・記録の更新・/eb record reset
  *   - 討伐状況: 起動時・討伐・/eb progress grant / revoke
  *
@@ -68,11 +69,43 @@ class WikiPublisher(private val plugin: EastBossPlugin) {
     private fun send(page: Page) {
         val wiki = client ?: return
         when (page) {
-            Page.BOSS_LIST -> wiki.putPage(Names.WikiPage.BOSS_LIST, bossListPage())
+            Page.BOSS_LIST -> {
+                wiki.putPage(Names.WikiPage.BOSS_LIST, bossListPage())
+                wiki.putPart(Names.WikiPage.MENU_PART, "旅商人を右クリックすると開くボス選択メニュー", menuPart())
+            }
             Page.RECORDS -> wiki.putPage(Names.WikiPage.RECORDS, recordsPage())
             Page.PROGRESS -> wiki.putPage(Names.WikiPage.PROGRESS, progressPage())
         }
     }
+
+    // ---- 部品: ボス選択メニュー ----
+
+    /**
+     * 旅商人のボス選択メニュー（menu/BossSelectMenu）と同じ並びのインベントリの絵。
+     * ボスを全部解放していて、ボス戦が進んでいるときの見た目（最後のマスに「ボス戦をやめる」）。
+     * 番号 1 はボス、2 は中止のボタン（番号ごとの説明はページの方に書く）
+     */
+    private fun menuPart(): String = buildString {
+        val types = orderedBosses()
+        val rows = ((types.size + 1 + 8) / 9).coerceIn(1, 6)
+        val cells = MutableList(rows * 9) { "" }
+        types.take(rows * 9).forEachIndexed { slot, type ->
+            cells[slot] = "${type.icon.type.key.key}#1「${slotName(name(settings(type)))}」"
+        }
+        val cancel = plain(plugin.messages.component(Names.Message.MENU_CANCEL_NAME))
+        cells[rows * 9 - 1] = "barrier#2「${slotName(cancel)}」"
+        val title = slotName(plain(config.component(Names.Config.MENU_TITLE, def = "ボスを選ぶ")))
+        appendLine("```inventory チェスト ${rows}段 「$title」")
+        cells.chunked(9).forEach { appendLine(it.joinToString("|")) }
+        appendLine("```")
+    }
+
+    private fun plain(component: net.kyori.adventure.text.Component): String =
+        PlainTextComponentSerializer.plainText().serialize(component)
+
+    /** インベントリの絵のマスに入れる名前（区切りの | と「」を消す） */
+    private fun slotName(text: String): String =
+        text.replace("|", "｜").replace("「", "").replace("」", "")
 
     // ---- ボス一覧 ----
 

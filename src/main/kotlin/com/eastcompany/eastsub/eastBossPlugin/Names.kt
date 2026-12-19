@@ -66,6 +66,9 @@ object Names {
         const val BOSS_LIST = "ボス一覧"
         const val RECORDS = "クリアタイム記録"
         const val PROGRESS = "討伐状況"
+
+        /** 部品（root/_parts/ボス選択メニュー。ページには #part({{root}}/ボス選択メニュー)） */
+        const val MENU_PART = "ボス選択メニュー"
     }
 
     /** データフォルダ内のファイル名 */

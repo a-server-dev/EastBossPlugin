@@ -11,6 +11,7 @@ import com.eastcompany.eastsub.eastBossPlugin.config.ConfigManager
 import com.eastcompany.eastsub.eastBossPlugin.hook.BetterModelAutoReload
 import com.eastcompany.eastsub.eastBossPlugin.hook.BetterModelHook
 import com.eastcompany.eastsub.eastBossPlugin.location.LocationManager
+import com.eastcompany.eastsub.eastBossPlugin.location.PointType
 import com.eastcompany.eastsub.eastBossPlugin.menu.BossSelectMenu
 import com.eastcompany.eastsub.eastBossPlugin.menu.MenuListener
 import com.eastcompany.eastsub.eastBossPlugin.message.Messages
@@ -95,6 +96,7 @@ class EastBossPlugin : JavaPlugin() {
         wiki = WikiPublisher(this)
         recordManager.onChanged = { wiki.request(WikiPublisher.Page.RECORDS) }
         progressManager.onChanged = { wiki.request(WikiPublisher.Page.PROGRESS) }
+        locationManager.onChanged = { if (it == PointType.TRADER) wiki.request(WikiPublisher.Page.RECEPTION) }
         wiki.start()
 
         server.pluginManager.registerEvents(

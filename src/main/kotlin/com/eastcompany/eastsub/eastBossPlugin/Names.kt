@@ -69,6 +69,9 @@ object Names {
 
         /** 部品（root/_parts/ボス選択メニュー。ページには #part({{root}}/ボス選択メニュー)） */
         const val MENU_PART = "ボス選択メニュー"
+
+        /** 部品（root/_parts/受付の場所。旅商人の座標） */
+        const val RECEPTION_PART = "受付の場所"
     }
 
     /** データフォルダ内のファイル名 */

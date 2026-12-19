@@ -7,7 +7,10 @@ import com.eastcompany.eastsub.eastBossPlugin.boss.BossType
 import com.eastcompany.eastsub.eastBossPlugin.record.RecordManager
 import com.eastcompany.eastsub.eastBossPlugin.record.TimeFormat
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import com.eastcompany.eastsub.eastBossPlugin.location.LocationManager
+import com.eastcompany.eastsub.eastBossPlugin.location.PointType
 import org.bukkit.Material
+import org.bukkit.World
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -20,6 +23,7 @@ import java.util.UUID
  * - リアルタイムのページはここで作る。データが変わったら [request] で頼み、次の tick にまとめて 1 回だけ作り直して送る
  *   （記録をまとめて消すなどで何度も変わっても、送るのは 1 回）
  *   - ボス一覧（解放の順・HP・制限時間と、ボス戦の数字）: 起動時・/eb reload・/eb config
+ *   - 部品「受付の場所」（旅商人の座標。トップページに #part で入る）: 起動時・/eb location set trader・/eb reload
  *   - 部品「ボス選択メニュー」（旅商人のメニューのインベントリの絵。トップページに #part で入る）: ボス一覧と同じとき
  *   - クリアタイム記録: 起動時・記録の更新・/eb record reset
  *   - 討伐状況: 起動時・討伐・/eb progress grant / revoke
@@ -29,7 +33,7 @@ import java.util.UUID
 class WikiPublisher(private val plugin: EastBossPlugin) {
 
     /** 作り直すページ */
-    enum class Page { BOSS_LIST, RECORDS, PROGRESS }
+    enum class Page { BOSS_LIST, RECORDS, PROGRESS, RECEPTION }
 
     private val config get() = plugin.configManager.main
     private var client: PlugWikiClient? = null
@@ -75,7 +79,30 @@ class WikiPublisher(private val plugin: EastBossPlugin) {
             }
             Page.RECORDS -> wiki.putPage(Names.WikiPage.RECORDS, recordsPage())
             Page.PROGRESS -> wiki.putPage(Names.WikiPage.PROGRESS, progressPage())
+            Page.RECEPTION -> wiki.putPart(Names.WikiPage.RECEPTION_PART, "旅商人（ボス戦の受付）がいる場所の座標", receptionPart())
         }
+    }
+
+    // ---- 部品: 受付の場所 ----
+
+    /** 旅商人を立たせる位置（/eb location set trader で決めた座標）。ブロックの座標で出す */
+    private fun receptionPart(): String = buildString {
+        when (val result = plugin.locationManager.get(PointType.TRADER)) {
+            is LocationManager.Result.Found -> {
+                val loc = result.location
+                appendLine("| ワールド | X | Y | Z |")
+                appendLine("|:--|--:|--:|--:|")
+                appendLine("| ${cell(worldLabel(loc.world))} | ${loc.blockX} | ${loc.blockY} | ${loc.blockZ} |")
+            }
+            else -> appendLine("受付の場所はまだ決まっていません。")
+        }
+    }
+
+    /** ワールドの名前（ネザー・エンドなら書き添える） */
+    private fun worldLabel(world: World): String = when (world.environment) {
+        World.Environment.NETHER -> "${world.name}（ネザー）"
+        World.Environment.THE_END -> "${world.name}（エンド）"
+        else -> world.name
     }
 
     // ---- 部品: ボス選択メニュー ----

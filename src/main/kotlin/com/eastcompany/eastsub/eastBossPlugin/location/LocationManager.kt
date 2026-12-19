@@ -28,6 +28,9 @@ class LocationManager(private val server: Server, private val configManager: Con
      * - 向き: yaw を config の location.yaw-snap 度刻みに丸め、location.reset-pitch が true なら pitch を 0 にする
      * @return 実際に保存した座標
      */
+    /** 座標を設定し直したときに呼ぶ（Wiki の受付の場所の更新） */
+    var onChanged: (PointType) -> Unit = {}
+
     fun set(type: PointType, base: Location, offset: Vector = Vector()): Location {
         val config = configManager.main
         val location = centerOf(base).add(offset)
@@ -41,6 +44,7 @@ class LocationManager(private val server: Server, private val configManager: Con
         file.set("$path.yaw", location.yaw.toDouble())
         file.set("$path.pitch", location.pitch.toDouble())
         file.save()
+        onChanged(type)
         return location
     }
 

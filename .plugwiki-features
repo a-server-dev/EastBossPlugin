@@ -5,3 +5,5 @@ multi-server 使わない（1 つのサーバーだけに入れる）
 commands 使う
 inventory 使う
 parts 使う
+download 使わない（zip を配っていない。リソースパックは ResourcePackFlow が配る）
+app 使わない（ボス戦の実況画面も不要と回答）
